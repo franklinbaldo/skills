@@ -44,10 +44,11 @@ Before changing anything:
 3. Treat the checkout as newer than this skill. When commands, layouts, or
    schemas disagree, follow the repository and note the drift.
 4. Inspect the working tree. Preserve unrelated user changes.
-5. Run the deterministic read-only audit:
+5. Set Bash `SKILL_DIR` to the absolute directory of this loaded `SKILL.md`.
+   Stay in the blog checkout and run the deterministic read-only audit:
 
 ```bash
-node <skill-dir>/scripts/audit-catalog.mjs --repo . --format markdown
+node "$SKILL_DIR/scripts/audit-catalog.mjs" --repo . --format markdown
 ```
 
 The audit fetches the profile once, compares by `sunoId`, tolerates the expected
@@ -150,7 +151,7 @@ of scope for this skill. Use the `suno-profile` skill for that.
 Validate this skill's deterministic audit itself:
 
 ```bash
-node --test <skill-dir>/scripts/audit-catalog.test.mjs
+node --test "$SKILL_DIR/scripts/audit-catalog.test.mjs"
 ```
 
 Then use the commands declared by the current blog checkout. At minimum, when

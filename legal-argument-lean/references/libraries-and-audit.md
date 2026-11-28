@@ -60,7 +60,7 @@ uv run scripts/lean_docgen_md.py \
   --out docs/references
 ```
 
-A standalone installation produced by `skills.sh` does not include repo-root scripts.
+A standalone skill installation does not include repo-root scripts.
 
 ## Example files, increasing in complexity
 
@@ -95,6 +95,6 @@ uv run scripts/axiom_graph.py \
   --out docs/axiom_graph.md
 ```
 
-The helper classifies steelman premises, builtins, factual claims, norms, and precedents and can emit dependency, weight, and cause views. It lives at the repo root and is not bundled by `skills.sh`; on a standalone skill installation, inspect `#print axioms` directly.
+The helper classifies steelman premises, builtins, factual claims, norms, and precedents and can emit dependency, weight, and cause views. It lives at the repo root and is not bundled with the standalone skill; on a standalone skill installation, inspect `#print axioms` directly.
 
 When reporting to the user, lead with the strategic implication of the dependency structure rather than dumping axiom names.

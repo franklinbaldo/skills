@@ -62,10 +62,13 @@ Never fill absent upstream fields with guessed values.
 
 ### 3. Build the disposable typed projection
 
-Use the single public frontend:
+In Bash, set `SKILL_DIR` to the absolute directory of the loaded
+`SKILL.md` (`okf-agent-skills`). Keep the task working directory.
+
+Pass the skills root and output directory explicitly. Use the single public frontend:
 
 ```bash
-uv run <skill-dir>/scripts/project.py <skills-root> <derived-bundle>
+uv run "$SKILL_DIR/scripts/project.py" <skills-root> <derived-bundle>
 ```
 
 The projection contains:
@@ -105,7 +108,7 @@ Do not create a second parser or type system for facts already represented by `o
 ### 6. Query through the canonical audit layer
 
 ```bash
-uv run <skill-dir>/scripts/run_typed_audit.py <output.duckdb> --output audit.json
+uv run "$SKILL_DIR/scripts/run_typed_audit.py" <output.duckdb> --output audit.json
 ```
 
 The canonical views cover:

@@ -33,13 +33,18 @@ continuam exigindo revisão ou ajuste específico.
 
 ## Fluxo recomendado
 
+Em Bash, defina `SKILL_DIR` como o caminho absoluto da pasta do `SKILL.md`
+carregado (`anonimizacao-documentos`). Mantenha o diretório de trabalho do projeto.
+
+No PowerShell, defina a mesma localização em `$SkillDir`.
+
 1. Extrair o documento para Markdown ou texto sem sobrescrever o original.
 
 2. Rodar a detecção assistida em uma GPU. Sem GPU local, usar diretamente o
    wrapper Colab da seção seguinte. Em uma máquina com NVIDIA configurada:
 
    ```bash
-   uv run <skill-dir>/scripts/anonimizar_opf.py \
+   uv run "$SKILL_DIR/scripts/anonimizar_opf.py" \
      --input documento.md --device cuda
    ```
 
@@ -49,7 +54,7 @@ continuam exigindo revisão ou ajuste específico.
 4. Gerar novamente a versão determinística após qualquer correção:
 
    ```bash
-   uv run <skill-dir>/scripts/anonimizar.py \
+   uv run "$SKILL_DIR/scripts/anonimizar.py" \
      --input documento.tagged.md
    ```
 
@@ -65,7 +70,7 @@ avisos; não persistir os spans originais com PII.
 Executar a partir do WSL onde `colab` está autenticado:
 
 ```bash
-bash <skill-dir>/scripts/run_colab_opf.sh documento.md ./documento
+bash "$SKILL_DIR/scripts/run_colab_opf.sh" documento.md ./documento
 ```
 
 Este é o caminho padrão quando a máquina local não tem GPU. O wrapper cria uma
@@ -85,7 +90,7 @@ não interativos; ele não é uma instalação Windows nativa:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File `
-  <skill-dir>\scripts\run_colab_opf.ps1 `
+  (Join-Path $SkillDir "scripts/run_colab_opf.ps1") `
   -InputPath documento.md -OutputPrefix .\documento
 ```
 
@@ -102,7 +107,7 @@ Para reutilizar o checkpoint entre sessões, montar o Drive de forma explícita:
 
 ```bash
 COLAB_DRIVE_CACHE=1 \
-  bash <skill-dir>/scripts/run_colab_opf.sh documento.md ./documento
+  bash "$SKILL_DIR/scripts/run_colab_opf.sh" documento.md ./documento
 ```
 
 Isso usa a autenticação OAuth do Drive, não um segredo contendo credenciais do

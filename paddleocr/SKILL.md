@@ -32,11 +32,13 @@ The branch is selected when the device and execution environment are explicit.
 
 ## Run through Colab CLI
 
-On Windows, invoke the wrapper from WSL:
+In Bash, set `SKILL_DIR` to the absolute directory of the loaded
+`SKILL.md` (`paddleocr`). Keep the task working directory.
+
+On Windows, use the WSL path to the skill and the input/output files:
 
 ```bash
-cd /mnt/c/path/to/skills/paddleocr
-bash scripts/run_colab.sh /mnt/c/path/document.pdf /mnt/c/path/document-ocr.md
+bash "$SKILL_DIR/scripts/run_colab.sh" /mnt/c/path/document.pdf /mnt/c/path/document-ocr.md
 ```
 
 The directly installed `google-colab-cli` 0.6.0 does not run on Windows because
@@ -48,7 +50,7 @@ Optional variables:
 
 ```bash
 COLAB_GPU=L4 COLAB_SESSION=paddleocr-job \
-  bash scripts/run_colab.sh INPUT.pdf OUTPUT.md
+  bash "$SKILL_DIR/scripts/run_colab.sh" INPUT.pdf OUTPUT.md
 ```
 
 The wrapper creates a dedicated VM, installs with `uv`, uploads the source,
@@ -67,13 +69,13 @@ After installing the matching environment from
 [references/installation.md](references/installation.md):
 
 ```bash
-uv run scripts/ocr.py INPUT.pdf OUTPUT.md --device gpu:0
+uv run "$SKILL_DIR/scripts/ocr.py" INPUT.pdf OUTPUT.md --device gpu:0
 ```
 
 CPU fallback:
 
 ```bash
-uv run scripts/ocr.py INPUT.pdf OUTPUT.md --device cpu
+uv run "$SKILL_DIR/scripts/ocr.py" INPUT.pdf OUTPUT.md --device cpu
 ```
 
 Always tell the user before a CPU run that it can be much slower than a Colab

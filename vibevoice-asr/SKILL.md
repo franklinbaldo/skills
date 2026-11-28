@@ -37,16 +37,19 @@ runtime, dtype e corpus ao comparar resultados.
 
 ## Uso rápido
 
+Em Bash, defina `SKILL_DIR` como o caminho absoluto da pasta do `SKILL.md`
+carregado (`vibevoice-asr`). Mantenha o diretório de trabalho do projeto.
+
 BitNet em sessão CPU, padrão:
 
 ```bash
-bash <skill-dir>/scripts/run_colab.sh gravacao.wav ./resultado/transcricao
+bash "$SKILL_DIR/scripts/run_colab.sh" gravacao.wav ./resultado/transcricao
 ```
 
 Modelo completo em A100:
 
 ```bash
-bash <skill-dir>/scripts/run_colab.sh gravacao.wav ./resultado/transcricao-full \
+bash "$SKILL_DIR/scripts/run_colab.sh" gravacao.wav ./resultado/transcricao-full \
   --model full --gpu A100 \
   --context "IPERON, Sisprev, Procuradoria-Geral do Estado"
 ```
@@ -55,7 +58,7 @@ Fallback explícito para BitNet quando a GPU não for alocada, o modelo não cou
 inteiramente na GPU ou o job completo falhar:
 
 ```bash
-bash <skill-dir>/scripts/run_colab.sh gravacao.wav ./resultado/transcricao \
+bash "$SKILL_DIR/scripts/run_colab.sh" gravacao.wav ./resultado/transcricao \
   --model full --gpu A100 --fallback-bitnet
 ```
 
@@ -76,7 +79,7 @@ for AAC/OGG, estiver muito ruidoso, contiver fala sobreposta ou exigir máxima
 fidelidade, evitar nova compressão lossy:
 
 ```bash
-bash <skill-dir>/scripts/run_colab.sh gravacao.m4a ./resultado/transcricao \
+bash "$SKILL_DIR/scripts/run_colab.sh" gravacao.m4a ./resultado/transcricao \
   --upload-format original
 ```
 
@@ -123,7 +126,7 @@ sobreposição.
 Exemplo reduzindo o chunk acústico de 1.440.000 para 64.000 amostras:
 
 ```bash
-bash <skill-dir>/scripts/run_colab.sh gravacao.wav ./resultado/transcricao \
+bash "$SKILL_DIR/scripts/run_colab.sh" gravacao.wav ./resultado/transcricao \
   --model full --gpu A100 --acoustic-chunk-size 64000
 ```
 
@@ -148,10 +151,10 @@ necessário considerar que ele é enviado ao runtime remoto junto com o job.
 Preservar a sessão evita recompilar ou baixar modelos em cada arquivo:
 
 ```bash
-bash <skill-dir>/scripts/run_colab.sh audio-1.mp3 ./saida/audio-1 \
+bash "$SKILL_DIR/scripts/run_colab.sh" audio-1.mp3 ./saida/audio-1 \
   --model full --session vibeasr-lote --keep
 
-bash <skill-dir>/scripts/run_colab.sh audio-2.mp3 ./saida/audio-2 \
+bash "$SKILL_DIR/scripts/run_colab.sh" audio-2.mp3 ./saida/audio-2 \
   --model full --session vibeasr-lote --reuse --keep
 
 uvx --from google-colab-cli colab stop -s vibeasr-lote

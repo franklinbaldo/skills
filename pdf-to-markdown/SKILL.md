@@ -3,7 +3,7 @@ name: pdf-to-markdown
 description: |
   Converts court/process PDF documents (from PJe, SEI, Kanoê, or other systems) into clean, structured Markdown.
   Organizes the output in a directory named after the case (CNJ or NUP) where each document or section of the case
-  becomes a separate .md file. Prefers `markitdown` via `uvx` / `uv run` with custom options, falling back to PyMuPDF.
+  becomes a separate .md file. Uses the bundled converter with MarkItDown as a library, falling back to PyMuPDF.
 compatibility: >-
   Requires Python/uv for local markitdown/PyMuPDF conversion. Local extraction can
   run offline; Azure Document Intelligence or Content Understanding branches require
@@ -43,6 +43,9 @@ The conversion tool (`convert_pdf.py`) supports specific options to control how 
 
    - *Use when:* Offline, or when no cloud credentials are provided, or when `markitdown` fails. This fallback executes local extraction via PyMuPDF (`fitz`), which is extremely fast and reliable for text-searchable court PDFs.
 
+Use local extraction by default. Azure options can transfer the PDF to the
+configured endpoint; use them only when that transfer is authorized.
+
 Both extractors are libraries declared in the script's PEP 723 header, not
 external commands. They differ in what they can tell you about page
 boundaries: PyMuPDF yields one chunk per real page, so the generated Markdown
@@ -63,20 +66,21 @@ Create a directory named after the case number under the target workspace (e.g. 
 
 ### 3. Convert Documents
 
-Run the python utility `convert_pdf.py` provided in the skill scripts with the appropriate options:
+In Bash, set `SKILL_DIR` to the absolute directory of the loaded
+`SKILL.md` (`pdf-to-markdown`). Keep the task working directory.
+
+Run the bundled converter with `uv`:
 
 ```bash
-uv run <skill-dir>/scripts/convert_pdf.py \
+uv run "$SKILL_DIR/scripts/convert_pdf.py" \
   --input "path/to/process.pdf" \
   --outdir "path/to/output-directory" \
   [--keep-data-uris] [--docintel-endpoint <URL>]
 ```
 
-> `<skill-dir>` is resolved at install time by `skills.sh` (e.g. `~/skills/pdf-to-markdown`).
-
 The script will:
 
-- Check if `uvx markitdown` is available and run it with the specified options.
+- Try the inline MarkItDown dependency with the specified options.
 - Fall back to PyMuPDF (`fitz`) if local conversion fails.
 - Detect document boundaries inside merged PDFs (common in PJe downloads) using page-break titles (e.g. "SENTENÇA", "DECISÃO", "DESPACHO", "PETIÇÃO INICIAL").
 - Save each distinct document into a separate `.md` file named after the document type and sequence (e.g., `01_peticao_inicial.md`, `02_despacho.md`, `03_sentenca.md`).
