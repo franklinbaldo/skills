@@ -38,18 +38,19 @@ source files or command history.
 The bundled shim has been verified only for `version` and non-interactive help;
 an authenticated Windows resource run was not validated. Use it only when the
 user explicitly chooses to evaluate that workaround, not as the default
-Windows route:
+Windows route. Set PowerShell `$SkillDir` to the absolute directory containing
+the loaded `free-gpu/SKILL.md` and keep the job working directory:
 
 ```powershell
-uv run <skill-dir>\scripts\colab_windows.py version
-uv run <skill-dir>\scripts\colab_windows.py run --help
+uv run (Join-Path $SkillDir "scripts/colab_windows.py") version
+uv run (Join-Path $SkillDir "scripts/colab_windows.py") run --help
 ```
 
 Only after that explicit choice, use the same prefix for a non-interactive
 command:
 
 ```powershell
-uv run <skill-dir>\scripts\colab_windows.py run --gpu T4 job.py
+uv run (Join-Path $SkillDir "scripts/colab_windows.py") run --gpu T4 job.py
 ```
 
 Do not use `console` or `ssh`; they require Unix terminal facilities. The

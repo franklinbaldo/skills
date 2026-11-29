@@ -91,15 +91,18 @@ falha nomeando o dataset.
 
 ## Como executar
 
+Em Bash, defina `SKILL_DIR` como o caminho absoluto da pasta do `SKILL.md`
+carregado (`legislacao-ro`). Mantenha o diretório de trabalho do projeto.
+
 Toda consulta passa por `scripts/legislacao_ro.py` (dependências inline, resolvidas por `uv run`;
 saída em JSON por padrão, `--formato texto` para leitura).
 
 ```bash
-uv run scripts/legislacao_ro.py buscar "plano de carreira" --tipo lc
-uv run scripts/legislacao_ro.py buscar "LC 68/1992"            # citação direta
-uv run scripts/legislacao_ro.py norma "LC 68/1992"
-uv run scripts/legislacao_ro.py relacoes "LC 68/1992" --direcao entrada --verbo altera
-uv run scripts/legislacao_ro.py texto "Lei 1234" --artigo 5
+uv run "$SKILL_DIR/scripts/legislacao_ro.py" buscar "plano de carreira" --tipo lc
+uv run "$SKILL_DIR/scripts/legislacao_ro.py" buscar "LC 68/1992"            # citação direta
+uv run "$SKILL_DIR/scripts/legislacao_ro.py" norma "LC 68/1992"
+uv run "$SKILL_DIR/scripts/legislacao_ro.py" relacoes "LC 68/1992" --direcao entrada --verbo altera
+uv run "$SKILL_DIR/scripts/legislacao_ro.py" texto "Lei 1234" --artigo 5
 ```
 
 ### `buscar`

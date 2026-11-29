@@ -80,10 +80,11 @@ authentication, the known Windows incompatibility, and the limited shim.
 
 ## Kaggle workflow
 
-Create a private script Kernel directory:
+In PowerShell, set `$SkillDir` to the absolute directory of the loaded
+`free-gpu/SKILL.md`. From the job directory, create a private script Kernel:
 
 ```powershell
-uv run <skill-dir>\scripts\create_kaggle_job.py `
+uv run (Join-Path $SkillDir "scripts/create_kaggle_job.py") `
   job.py --owner USERNAME --slug gpu-job --output-dir .kaggle-job
 ```
 

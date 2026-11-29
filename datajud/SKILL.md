@@ -61,25 +61,19 @@ registrado, não o que o ato fundamentou.
 
 Toda interação com a API do DataJud passa pelos scripts empacotados em `scripts/`. As dependências são declaradas inline (PEP 723) e resolvidas automaticamente por `uv run` — não é preciso usar `--with`.
 
-> **Atenção ao diretório de trabalho (`cwd`):**
-> Os comandos abaixo assumem que você está na raiz desta skill (`datajud/` ou `skills/datajud/`). Se você estiver em outro diretório (por exemplo, dentro de um repositório como `pink` ou `judicial`), passe o caminho do script:
->
-> ```bash
-> # A partir de qualquer diretório:
-> uv run "<caminho_da_skill>/scripts/datajud_mcp.py" processo <CNJ>
-> # Ou entrando no diretório da skill:
-> cd <caminho_da_skill>
-> uv run scripts/datajud_mcp.py processo <CNJ>
-> ```
+Em Bash, defina `SKILL_DIR` como o caminho absoluto da pasta do `SKILL.md`
+carregado (`datajud`). Mantenha o diretório de trabalho do projeto.
+
+Os scripts precisam dos módulos vizinhos: preserve a pasta `scripts/` completa.
 
 ### 1. `scripts/datajud_mcp.py` — Triagem rápida e marcos processuais (Recomendado)
 
 Expõe o DataJud como **tool MCP** e como **CLI humana formatada em tabelas Rich**. Prefira-o para a pergunta mais comum — *onde este processo está?* — porque ele devolve resumo e **marcos**, não a lista inteira de movimentos:
 
 ```bash
-uv run scripts/datajud_mcp.py processo 7000667-67.2026.8.22.0000
-uv run scripts/datajud_mcp.py processo <cnj> --incluir-movimentos   # payload cru com todos os movimentos
-uv run scripts/datajud_mcp.py processo <cnj> --json                 # saída em JSON estruturado
+uv run "$SKILL_DIR/scripts/datajud_mcp.py" processo 7000667-67.2026.8.22.0000
+uv run "$SKILL_DIR/scripts/datajud_mcp.py" processo <cnj> --incluir-movimentos   # payload cru com todos os movimentos
+uv run "$SKILL_DIR/scripts/datajud_mcp.py" processo <cnj> --json                 # saída em JSON estruturado
 ```
 
 Medido em dois processos reais: 59 movimentos viraram 24 marcos; 138 (dois
@@ -143,11 +137,11 @@ automaticamente a resposta em um único banco SQLite persistente:
 Leitura sem acessar a API:
 
 ```bash
-uv run scripts/datajud.py estado <CNJ>                   # capa, assuntos e movimentos vigentes
-uv run scripts/datajud.py estado <CNJ> --em 2026-10-01   # como o acervo o conhecia naquela data
-uv run scripts/datajud.py historico <CNJ> --detalhar     # o que entrou e saiu em cada observação
-uv run scripts/datajud.py novidades 2026-10-19 --numeros acervo.txt  # o que mudou no acervo desde a data
-uv run scripts/datajud.py banco                          # linhas por tabela
+uv run "$SKILL_DIR/scripts/datajud.py" estado <CNJ>                   # capa, assuntos e movimentos vigentes
+uv run "$SKILL_DIR/scripts/datajud.py" estado <CNJ> --em 2026-10-01   # como o acervo o conhecia naquela data
+uv run "$SKILL_DIR/scripts/datajud.py" historico <CNJ> --detalhar     # o que entrou e saiu em cada observação
+uv run "$SKILL_DIR/scripts/datajud.py" novidades 2026-10-19 --numeros acervo.txt  # o que mudou no acervo desde a data
+uv run "$SKILL_DIR/scripts/datajud.py" banco                          # linhas por tabela
 ```
 
 Com `--json`, cada comando emite o modelo Pydantic correspondente
@@ -205,7 +199,7 @@ Banco de versão anterior (#125, documento inteiro por versão; #128, primeira
 versão relacional): na primeira abertura, o acervo é convertido num arquivo
 novo, a partir das tabelas antigas e sem consultar a API. O antigo fica ao lado
 como `acervo-antes-v3-<instante>.sqlite`, para conferência; apague-o quando não
-precisar mais. `uv run scripts/datajud.py migrar` faz isso num momento
+precisar mais. `uv run "$SKILL_DIR/scripts/datajud.py" migrar` faz isso num momento
 escolhido. Com o banco aberto noutro processo, a conversão espera a próxima
 abertura e diz isso.
 
@@ -239,9 +233,9 @@ para 3.448 processos só na origem. Sempre que houver **mais de um processo**,
 use-o:
 
 ```bash
-uv run scripts/datajud.py lote numeros.txt                           # SQLite, nova observação
-uv run scripts/datajud.py lote numeros.txt --so-origem                # só índice de origem
-uv run scripts/datajud.py lote numeros.txt --saida .cache/datajud     # JSON legado opcional
+uv run "$SKILL_DIR/scripts/datajud.py" lote numeros.txt                           # SQLite, nova observação
+uv run "$SKILL_DIR/scripts/datajud.py" lote numeros.txt --so-origem                # só índice de origem
+uv run "$SKILL_DIR/scripts/datajud.py" lote numeros.txt --saida .cache/datajud     # JSON legado opcional
 ```
 
 - `numeros.txt` tem um CNJ por linha, com ou sem máscara; duplicatas caem.
@@ -284,21 +278,21 @@ acima — nunca chamada direta ao endpoint.
 Processo:
 
 ```bash
-uv run scripts/datajud.py processo 7027457-61.2021.8.22.0001
-uv run scripts/datajud.py processo 7027457-61.2021.8.22.0001 --movimentos
+uv run "$SKILL_DIR/scripts/datajud.py" processo 7027457-61.2021.8.22.0001
+uv run "$SKILL_DIR/scripts/datajud.py" processo 7027457-61.2021.8.22.0001 --movimentos
 ```
 
 Descobrir códigos:
 
 ```bash
-uv run scripts/datajud.py codigos "execucao fiscal" --por classe
-uv run scripts/datajud.py codigos "aposentadoria" --por assunto
+uv run "$SKILL_DIR/scripts/datajud.py" codigos "execucao fiscal" --por classe
+uv run "$SKILL_DIR/scripts/datajud.py" codigos "aposentadoria" --por assunto
 ```
 
 Buscar:
 
 ```bash
-uv run scripts/datajud.py buscar \
+uv run "$SKILL_DIR/scripts/datajud.py" buscar \
   [--classe COD] [--assunto TEXTO] [--assunto-codigo COD] \
   [--orgao TEXTO] [--grau G1|G2|JE|TR|SUP] \
   [--de DD/MM/AAAA] [--ate DD/MM/AAAA] \
@@ -308,9 +302,9 @@ uv run scripts/datajud.py buscar \
 Contar e agregar:
 
 ```bash
-uv run scripts/datajud.py contar --classe 1116 --de 01/01/2025 --ate 31/12/2025
-uv run scripts/datajud.py facetas --por classe
-uv run scripts/datajud.py facetas --classe 1116 --por orgao --limite 10
+uv run "$SKILL_DIR/scripts/datajud.py" contar --classe 1116 --de 01/01/2025 --ate 31/12/2025
+uv run "$SKILL_DIR/scripts/datajud.py" facetas --por classe
+uv run "$SKILL_DIR/scripts/datajud.py" facetas --classe 1116 --por orgao --limite 10
 ```
 
 Em `buscar`, `contar`, `facetas` e `codigos`, use `--tribunal stj|trf1|tjsp|...`

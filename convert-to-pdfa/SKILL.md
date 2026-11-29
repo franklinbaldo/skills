@@ -1,6 +1,6 @@
 ---
 name: convert-to-pdfa
-description: Convert PDFs to archival PDF/A-1b, PDF/A-2b, or PDF/A-3b across Windows, WSL, macOS, and Linux. Use when a user asks for PDF/A, archival PDF, ISO 19005 conversion, or a PDF accepted by SEI, PJe, courts, and document-management validators.
+description: Convert PDFs to archival PDF/A-1b, PDF/A-2b, or PDF/A-3b across Windows, WSL, macOS, and Linux. Use when a user asks for PDF/A, archival PDF, ISO 19005 conversion, or an upload whose destination explicitly requires PDF/A.
 compatibility: >-
   Requires Python/uv. The default pikepdf path needs nothing else (a ~4 MB
   wheel installed by uv, Windows included); Ghostscript (native or WSL) is the
@@ -59,13 +59,19 @@ metadata (`xmp:createdate`), which this conversion adds.
 
 ## Workflow
 
+In Bash, set `SKILL_DIR` to the absolute directory of the loaded
+`SKILL.md` (`convert-to-pdfa`). Keep the task working directory.
+
+These examples use Bash. In PowerShell use the same resolved script path
+with the host shell's quoting.
+
 1. Identify the input and a distinct output path. If the user did not name the
    output, let the script create `<name>-PDFA.pdf` beside the source.
 
 2. Run strict, non-raster conversion:
 
    ```bash
-   uv run <skill-dir>/scripts/convert_to_pdfa.py "/path/input.pdf" --part 2
+   uv run "$SKILL_DIR/scripts/convert_to_pdfa.py" "/path/input.pdf" --part 2
    ```
 
    The report names the backend used. When pikepdf blocks, Ghostscript runs:
@@ -84,7 +90,7 @@ metadata (`xmp:createdate`), which this conversion adds.
    explain the loss and retry with:
 
    ```bash
-   uv run <skill-dir>/scripts/convert_to_pdfa.py "/path/input.pdf" \
+   uv run "$SKILL_DIR/scripts/convert_to_pdfa.py" "/path/input.pdf" \
      --part 2 --rasterize --dpi 300
    ```
 
@@ -167,8 +173,8 @@ Run the self-contained regression suite. Real conversion tests skip only when
 neither native Ghostscript nor WSL Ghostscript is available.
 
 ```bash
-uv run <skill-dir>/scripts/test_convert_to_pdfa.py -v
-uv run <skill-dir>/scripts/test_pikepdf_backend.py -v
+uv run "$SKILL_DIR/scripts/test_convert_to_pdfa.py" -v
+uv run "$SKILL_DIR/scripts/test_pikepdf_backend.py" -v
 ```
 
 Authoritative references:

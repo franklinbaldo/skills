@@ -17,7 +17,7 @@ device, timings, page count, and confidence. Prefer GPU for multi-page work.
 1. Check whether a PDF already has a usable text layer. Prefer native
    extraction unless the user explicitly requests OCR.
 2. Choose one branch:
-   - Local NVIDIA GPU: use `scripts/ocr.py --device gpu:0`.
+   - Local NVIDIA GPU: use the prepared interpreter with `--device gpu:0`.
    - No local GPU and a short document: offer `--device cpu` with a prominent
      warning that CPU is much slower.
    - No local GPU and a multi-page document: prefer
@@ -32,11 +32,13 @@ The branch is selected when the device and execution environment are explicit.
 
 ## Run through Colab CLI
 
-On Windows, invoke the wrapper from WSL:
+In Bash, set `SKILL_DIR` to the absolute directory of the loaded
+`SKILL.md` (`paddleocr`). Keep the task working directory.
+
+On Windows, use the WSL path to the skill and the input/output files:
 
 ```bash
-cd /mnt/c/path/to/skills/paddleocr
-bash scripts/run_colab.sh /mnt/c/path/document.pdf /mnt/c/path/document-ocr.md
+bash "$SKILL_DIR/scripts/run_colab.sh" /mnt/c/path/document.pdf /mnt/c/path/document-ocr.md
 ```
 
 The directly installed `google-colab-cli` 0.6.0 does not run on Windows because
@@ -48,7 +50,7 @@ Optional variables:
 
 ```bash
 COLAB_GPU=L4 COLAB_SESSION=paddleocr-job \
-  bash scripts/run_colab.sh INPUT.pdf OUTPUT.md
+  bash "$SKILL_DIR/scripts/run_colab.sh" INPUT.pdf OUTPUT.md
 ```
 
 The wrapper creates a dedicated VM, installs with `uv`, uploads the source,
@@ -63,17 +65,24 @@ PyTorch.
 
 ## Run locally
 
-After installing the matching environment from
-[references/installation.md](references/installation.md):
+After choosing and verifying the environment in
+[references/installation.md](references/installation.md), set `PADDLE_PYTHON`
+to the absolute path of that environment's Python executable. Do not use
+`uv run` on the script here: its inline dependencies would select a separate
+environment instead of the CPU or CUDA wheel you just installed.
 
 ```bash
-uv run scripts/ocr.py INPUT.pdf OUTPUT.md --device gpu:0
+# Local GPU
+"$PADDLE_PYTHON" "$SKILL_DIR/scripts/ocr.py" INPUT.pdf OUTPUT.md --device gpu:0
+# CPU fallback
+"$PADDLE_PYTHON" "$SKILL_DIR/scripts/ocr.py" INPUT.pdf OUTPUT.md --device cpu
 ```
 
-CPU fallback:
+In PowerShell, set `$PaddlePython` to that environment's
+`Scripts/python.exe` and `$SkillDir` to the directory of this skill:
 
-```bash
-uv run scripts/ocr.py INPUT.pdf OUTPUT.md --device cpu
+```powershell
+& $PaddlePython (Join-Path $SkillDir "scripts/ocr.py") INPUT.pdf OUTPUT.md --device cpu
 ```
 
 Always tell the user before a CPU run that it can be much slower than a Colab

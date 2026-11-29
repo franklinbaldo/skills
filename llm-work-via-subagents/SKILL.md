@@ -1,17 +1,10 @@
 ---
 name: llm-work-via-subagents
 description: >-
-  When you (an agent that can spawn subagents) are about to write a script that calls an
-  LLM API with a key to do BULK or REPEATED LLM work — labeling, classifying, extracting,
-  reviewing, summarizing, or judging across many items, or running an evaluator ensemble —
-  stop and spawn parallel subagents instead. Spawning is more efficient, needs no API key,
-  and carries no rate-limit/retry/cost plumbing. Trigger on ANY batch or iterative LLM task,
-  even with no ML, annotation, or training involved: "label this corpus", "classify these
-  records", "review these documents", "extract fields from these files", "summarize each of
-  these", "have a few models check this", "process these messages/emails/transcripts". The
-  smell to catch is "I'll write a Python loop that calls the API for each item" — that is the
-  signal to use subagents. Does NOT apply to a single one-off LLM call, or to genuinely
-  unattended very-large batch jobs (see the exception below).
+  Use authorized in-session subagents instead of a scripted hosted LLM loop
+  for bulk labeling, extraction, review, summarization, or independent model
+  judgments. Use when the harness supports delegation and the assignment
+  permits it. Not for one-off calls or unattended, large scheduled workloads.
 ---
 
 # Do LLM work by spawning subagents, not by scripting an API
@@ -20,8 +13,9 @@ description: >-
 
 ## The default
 
-You are an agent that can spawn subagents. When a task needs an LLM applied to **many
-items** or in **several distinct roles**, the instinct to "write a script that calls the
+Use this workflow only if the harness permits delegation for the current task. Otherwise work in
+manageable inline batches. Do not substitute a hosted API or transfer data
+without authorization. For **many items** or **several distinct roles**, the instinct to "write a script that calls the
 Anthropic (or any) API with a key, looping over the items" is almost always the wrong tool.
 Spawn subagents instead.
 
@@ -62,7 +56,7 @@ batch** at a scale where spawning is impractical — tens of thousands of items,
 CI runs, or pipelines that must be reproducible without an agent in the loop. There, a
 scripted call (often to a cheaper/smaller model) is the right tool. For interactive work,
 hundreds-to-low-thousands of items, and anything needing judgment or an ensemble,
-subagents are strictly better. When in doubt at human scale, spawn.
+prefer authorized subagents when the work can be split cleanly.
 
 ## What this looks like
 

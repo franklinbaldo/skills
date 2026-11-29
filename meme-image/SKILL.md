@@ -99,7 +99,7 @@ Avoid placing two image memes back-to-back in the reading rhythm.
 02. **Identify candidate beats.** Comparison, escalation, reaction, choice, confusion, resignation, thesis, etc.
 03. **Choose selection mode.** Editorial or exploration.
 04. **Discover, and when exploring, actually draw.** Read [`references/template-discovery.md`](references/template-discovery.md). Do not simulate randomness by choosing "random-looking" templates yourself.
-05. **Choose a generation route.** Read [`references/generation-routes.md`](references/generation-routes.md) when a stock Memegen template is not obviously the right production route.
+05. **Choose a generation route.** Use a stock template when it fits. Otherwise use a custom background you can publish, a self-hosted render for durability or privacy, or an original generated image when the scene needs to be invented.
 06. **Compose compact text.** Prefer a few words per slot; rewrite instead of cramming.
 07. **Build and verify the asset.** For Memegen use [`references/api-and-embedding.md`](references/api-and-embedding.md). For other routes preserve the same verification and accessibility requirements.
 08. **Judge subjectively.** Evaluate template semantics, joke quality, legibility, freshness, integration with the post, and whether the image earns its space.
@@ -110,7 +110,6 @@ Avoid placing two image memes back-to-back in the reading rhythm.
 ## Resources
 
 - [`references/template-discovery.md`](references/template-discovery.md): live catalog, true random drawing, salience debiasing, cooldown and family diversity.
-- [`references/generation-routes.md`](references/generation-routes.md): predefined templates, custom backgrounds/overlays, self-hosted rendering, original generated visuals, optional alternate services.
 - [`references/shortlists.md`](references/shortlists.md): non-canonical memory aid; never the complete candidate universe.
 - [`references/api-and-embedding.md`](references/api-and-embedding.md): Memegen URL construction, path escaping, query parameters, testing and embedding.
 

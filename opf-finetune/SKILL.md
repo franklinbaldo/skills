@@ -22,6 +22,9 @@ compatibility: >-
 
 # Fine-tuning OPF for custom span domains
 
+In Bash, set `SKILL_DIR` to the absolute directory of the loaded
+`SKILL.md` (`opf-finetune`). Keep the task working directory.
+
 ## What OPF is, and why it is the right base here
 
 OpenAI Privacy Filter (`openai/privacy-filter`, Apache 2.0) is a **bidirectional
@@ -118,7 +121,7 @@ The detail lives in the reference files; this is the spine.
    slicing). This is where most bugs live — validate with the bundled helper:
 
    ```bash
-   uv run scripts/opf_annotate.py validate train.jsonl
+   uv run "$SKILL_DIR/scripts/opf_annotate.py" validate train.jsonl
    ```
 
    Annotate fully LLM-driven (a capable model labels, evaluators verify — no human
@@ -247,7 +250,7 @@ single error the *category-disambiguation* evaluator in the ensemble exists to c
 - `scripts/opf_annotate.py` — validate/convert span annotations to OPF JSONL.
   `validate` (offset sanity, overlap, UTF-8, label-space coverage), `from-spans`
   (build JSONL from `(text, [(start,end,category)])`), `preview` (render spans
-  inline to eyeball boundaries). Run `uv run scripts/opf_annotate.py --help`.
+  inline to eyeball boundaries). Run `uv run "$SKILL_DIR/scripts/opf_annotate.py" --help`.
 
 ## Real-use postmortem
 

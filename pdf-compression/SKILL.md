@@ -22,13 +22,14 @@ This skill allows the agent to compress and optimize large, scanned, or image-he
 
 ## Quick Start
 
+In Bash, set `SKILL_DIR` to the absolute directory of the loaded
+`SKILL.md` (`pdf-compression`). Keep the task working directory.
+
 Run the helper script with `uv run`. Each script declares its own dependencies inline (PEP 723), so `uv` installs them on demand and nothing has to be pre-installed globally.
 
 ```bash
-uv run <skill-dir>/scripts/compress.py --input <input.pdf> --output <output.pdf> --mode bw
+uv run "$SKILL_DIR/scripts/compress.py" --input <input.pdf> --output <output.pdf> --mode bw
 ```
-
-> `<skill-dir>` is resolved by `skills.sh` to the *installed* skill directory (e.g. `~/.claude/skills/pdf-compression`), not the source repo checkout. Run `skills.sh` from the repo root to install with the placeholder resolved automatically.
 
 ## Utility Scripts
 
@@ -46,7 +47,7 @@ The CLI script provides several options to control the compression style and tar
 - `--max-dim` (default: 1200): Downscale any image whose width or height exceeds this value, maintaining aspect ratio.
 - `--quality` (default: 50): JPEG compression quality (1-100) for `gray` and `color` modes.
 - `--skip-small` (default: 150): Do not compress images with both dimensions smaller than this threshold (useful to protect logos, icons, and small vector graphics from compression artifacts).
-- `--jbig2`: For `bw`-mode pages, also try JBIG2 lossless encoding (generic-region coder only — no symbol/text-region matching, no refinement) and use it instead of CCITT G4 whenever it verifies bit-exact via a MuPDF roundtrip decode *and* the size it will actually occupy in the saved PDF beats CCITT G4's real saved size (not the intermediate TIFF container size — see Format Alternatives below). Requires the `jbig2` binary on `PATH`. **If it's missing and you (the agent) have shell access, just install it** — it's a normal OS package, not something that needs bundling or special handling: `apt-get install -y jbig2` on Debian/Ubuntu, `brew install jbig2enc` on macOS. Fedora's and Arch's *official* repos don't package the encoder at all (only Fedora's `jbig2dec` decoder, or Arch's AUR) — `compress.py` prints accurate build-from-source/AUR guidance for those rather than a command that would just fail. **On Windows** there's no native `jbig2` package to fall back on; if WSL2/Hyper-V aren't options, use the [`litebox`](../litebox/SKILL.md) skill as the adaptation lesson for carrying the Linux binary into Windows userland, then apply the same bit-exact roundtrip and size checks. It is not wired into `compress.py` automatically. See Licensing below for why this backend was safe to add.
+- `--jbig2`: For `bw`-mode pages, also try JBIG2 lossless encoding (generic-region coder only — no symbol/text-region matching, no refinement) and use it instead of CCITT G4 whenever it verifies bit-exact via a MuPDF roundtrip decode *and* the size it will actually occupy in the saved PDF beats CCITT G4's real saved size (not the intermediate TIFF container size — see Format Alternatives below). Requires the `jbig2` binary on `PATH`. If the encoder is missing, use CCITT G4 without `--jbig2` unless JBIG2 is required. Verify the platform package and obtain approval before a system-wide installation. Fedora's and Arch's *official* repos don't package the encoder at all (only Fedora's `jbig2dec` decoder, or Arch's AUR) — `compress.py` prints accurate build-from-source/AUR guidance for those rather than a command that would just fail. **On Windows** there's no native `jbig2` package to fall back on; if WSL2/Hyper-V aren't options, use the [`litebox`](../litebox/SKILL.md) skill as the adaptation lesson for carrying the Linux binary into Windows userland, then apply the same bit-exact roundtrip and size checks. It is not wired into `compress.py` automatically. See Licensing below for why this backend was safe to add.
 
 ### `process_pdf.py`
 
@@ -74,14 +75,14 @@ Options:
 **1. Compress a scanned text document to minimum size (Black & White):**
 
 ```bash
-uv run <skill-dir>/scripts/compress.py \
+uv run "$SKILL_DIR/scripts/compress.py" \
   --input "/path/to/document.pdf" --output "/path/to/compressed.pdf" --mode bw
 ```
 
 **2. Compress a document while preserving colors:**
 
 ```bash
-uv run <skill-dir>/scripts/compress.py \
+uv run "$SKILL_DIR/scripts/compress.py" \
   --input "/path/to/document.pdf" --output "/path/to/compressed.pdf" \
   --mode color --quality 55 --max-dim 1200
 ```
@@ -89,21 +90,21 @@ uv run <skill-dir>/scripts/compress.py \
 **3. Split, N-up (2-up), compress, and re-merge a PDF (with dynamic rasterization fallback for heavy parts):**
 
 ```bash
-uv run <skill-dir>/scripts/process_pdf.py \
+uv run "$SKILL_DIR/scripts/process_pdf.py" \
   --input "/path/to/document.pdf" --output-dir "/path/to/split_dir" --threshold-kb 150 --nup 2
 ```
 
 **4. Combine pages side-by-side (2-up layout) of a single PDF file directly:**
 
 ```bash
-uv run <skill-dir>/scripts/2up.py \
+uv run "$SKILL_DIR/scripts/2up.py" \
   --input "/path/to/document.pdf" --output "/path/to/2up_document.pdf"
 ```
 
 **5. Compress a scanned document, preferring JBIG2 over CCITT G4 when it's smaller:**
 
 ```bash
-uv run <skill-dir>/scripts/compress.py \
+uv run "$SKILL_DIR/scripts/compress.py" \
   --input "/path/to/document.pdf" --output "/path/to/compressed.pdf" --mode bw --jbig2
 ```
 
@@ -149,7 +150,7 @@ package manager, and an end-to-end pixel-identity check against the G4
 path). Run it with:
 
 ```bash
-uv run <skill-dir>/scripts/test_compress_jbig2.py
+uv run "$SKILL_DIR/scripts/test_compress_jbig2.py"
 ```
 
 Tests that need the real `jbig2` binary are skipped (not failed) when it's

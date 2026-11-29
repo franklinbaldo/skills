@@ -62,10 +62,18 @@ Never fill absent upstream fields with guessed values.
 
 ### 3. Build the disposable typed projection
 
-Use the single public frontend:
+In Bash, set `SKILL_DIR` to the absolute directory of the loaded
+`SKILL.md` (`okf-agent-skills`). Keep the task working directory.
+
+Run the example from the skills root, or set `SKILLS_ROOT` to the intended
+source directory. Keep this disposable directory and the variables for steps 5–6:
 
 ```bash
-uv run <skill-dir>/scripts/project.py <skills-root> <derived-bundle>
+SKILLS_ROOT="${SKILLS_ROOT:-$PWD}"
+AUDIT_DIR="$(mktemp -d)"
+BUNDLE="$AUDIT_DIR/bundle"
+AUDIT_DB="$AUDIT_DIR/audit.duckdb"
+uv run "$SKILL_DIR/scripts/project.py" "$SKILLS_ROOT" "$BUNDLE"
 ```
 
 The projection contains:
@@ -93,11 +101,11 @@ Keep source path, original target, line, and derived endpoint provenance.
 ```bash
 SPEC='.okf/contracts/{slug}.md'
 
-okf-parser check <derived-bundle>
-okf-parser inventory <derived-bundle>
-okf-parser graph <derived-bundle>
-okf-parser schema <derived-bundle> --format json --spec-template "$SPEC"
-okf-parser duckdb <derived-bundle> <output.duckdb> okf --overwrite --spec-template "$SPEC"
+okf-parser check "$BUNDLE"
+okf-parser inventory "$BUNDLE"
+okf-parser graph "$BUNDLE"
+okf-parser schema "$BUNDLE" --format json --spec-template "$SPEC"
+okf-parser duckdb "$BUNDLE" "$AUDIT_DB" okf --overwrite --spec-template "$SPEC"
 ```
 
 Do not create a second parser or type system for facts already represented by `okf-parser`.
@@ -105,7 +113,7 @@ Do not create a second parser or type system for facts already represented by `o
 ### 6. Query through the canonical audit layer
 
 ```bash
-uv run <skill-dir>/scripts/run_typed_audit.py <output.duckdb> --output audit.json
+uv run "$SKILL_DIR/scripts/run_typed_audit.py" "$AUDIT_DB" --output "$AUDIT_DIR/audit.json"
 ```
 
 The canonical views cover:
